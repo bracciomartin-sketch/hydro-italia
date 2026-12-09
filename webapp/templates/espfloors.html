@@ -1,0 +1,373 @@
+{% extends "base.html" %}
+{% block head %}
+
+    <title>ESP32 DHT Sensor Data</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+    .tabs {
+        width: 100%;
+        overflow: hidden;
+      }
+      
+      .tabs ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+      }
+      
+      .tabs ul li {
+        margin: 0;
+        padding: 10px;
+        border: 1px solid #ccc;
+        background-color: #f0f0f0;
+      }
+      
+      .tabs ul li a {
+        text-decoration: none;
+        color: #333;
+      }
+      
+      .tabs ul li a:hover {
+        background-color: #ddd;
+      }
+      
+      .tabs .tab-content {
+        display: none;
+      }
+      
+      .tabs .tab-pane.active {
+        display: block;
+      }
+      table, th, td {
+        border: 1px solid black;
+        border-collapse: collapse;
+      }
+      
+      th {
+        background-color: gray;
+        color: black;
+      }
+      
+      td {
+        background-color: white;
+        color: black;
+      }
+    </style>
+{% endblock %}
+{% block content %}
+
+<div class ="container-fluid">
+        <div class = "row" id="basic_esp_info">
+        <div class="col-sm-12"> 
+            <div class="tabs">
+                <ul>
+                <li><a href = "#tab1" onclick="location.href='{{ url_for('espfloors', floorlevel = "1", espid='ccc', rackname='test') }}'">Floor 1</a></li>
+                <li><a href = "#tab2" onclick="location.href='{{ url_for('espfloors', floorlevel = "2", espid='ccc', rackname='test') }}'">Floor 2</a></li>
+                <li><a href = "#tab3" onclick="location.href='{{ url_for('espfloors', floorlevel = "3", espid='ccc', rackname='test') }}'">Floor 3</a></li>
+                </ul>
+                <div class="tab-content">
+                <div id="tab1" class="tab-pane">Tab 1 content</div>
+                <div id="tab2" class="tab-pane">Tab 2 content</div>
+                <div id="tab3" class="tab-pane">Tab 3 content</div>
+                </div>
+            </div>
+        </div>
+    </div><br>
+    
+    <div class = 'row'>
+        <div class="col-sm-4" style="background-color:lavender;">   
+            <t2>ESP information:</t2>
+            <table >
+                <tr>
+                    <th>ESP ID</th>
+                    <td id = "esp_id" >{{espid}}</th>
+                </tr>
+                <tr>
+                    <th>Rack name</th>
+                    <td id = "rackname" >{{rackname}}</th>
+                </tr>
+                <tr>
+                    <th>Connection state</th>
+                    <td id = "connection_state" >{{espdata["connection_state"]}}</th>
+                </tr>
+                <tr>
+                    <th>Last ping</th>
+                    <td id = "last_ping" >{{espdata["last_ping"]}}</th>
+                </tr>
+            </table>
+        </div>
+    </div><br>
+    <div class = "row">
+        <div class="col-sm-6" style="background-color:lavender;">
+            <t4>Add plant</t4>
+            <form id="addplant" action="/addplant" method="POST">
+                <table>
+                    <tr> 
+                        <th>Plant</td>
+                        <th>Cycle to start with</td>
+                        <th>Date/Time to start</td>
+                    </tr>
+                    <tr>
+                        <td background-color="white">
+                            <select id="plantchoice" name="plantchoice">
+                                <option value="basil">basil</option>
+                                <option value="korriander">Korriander</option>
+                                <option value="iceberg">Letuce</option>   
+                                <option value="china rose radish">China rose radish</option>   
+                            </select>
+                        </td>           
+                        <td background-color="white">
+                            <select id="cyclestart" name="cyclestart">
+                                <option value="seedling">seedling</option>
+                                <option value="vegetative">vegetative</option>
+                                <option value="flowering">flowering</option>   
+                                <option value="fruiting">fruiting</option>  
+
+                            </select>
+                        </td>
+                        <td background-color= "white">
+                            <input type="datetime-local" id="starttime" name="starttime">
+                        </td>                     
+                    </tr>                  
+                </table> 
+             <button id="btn_plant_choice" type="submit">Submit</button>  
+            </form> 
+        </div>
+    </div><br>
+
+    <div class = "row">
+        <div class="col-sm-6" style="background-color:lavender;">
+            <t2>Floors information</t2>
+            <table bgcolor = "black">
+                <tr>
+                    <th >Cycle State</th>
+                    <td id = "cycle_state" >{{espdata["cycle_state"]}}</th>
+                </tr>
+                <tr>
+                    <th  >Floor level</th>
+                    <td  id = "floor_level" >{{espdata["floorlevel"]}}</th>
+                </tr> 
+                <tr>
+                    <th  >Plant</th>
+                    <td  id = "plant_name" >{{espdata["plant_name"]}}</th>
+                </tr>
+                <tr>
+                    <th >End of cycle</th>
+                    <td  id = "endcycle">{{espdata["end_cycle_time"]}}</th>
+                </tr>
+                <tr>
+                    <th >End of all cycles</th>
+                    <td id = "endtotalcycle" >{{espdata["end_total_cycles_time"]}}</th>
+                </tr>
+                <tr>
+                    <th >Cycle Ongoing</th>
+                    <td id = "cycle_ongoing" >{{espdata["cycle_ongoing"]}}</th>
+                </tr>
+            </table>
+        </div>
+    </div>
+    <br>
+    <div class = "row">
+        <div class="col-sm-6" style="background-color:lavender;">
+            <button id = "startcycle" onclick="startCycle()" >START</button>
+            <button id = "pausecycle" onclick="pauseCycle()" disabled>PAUSE</button>
+            <button id = "resetcycle" onclick="resetCycle()" disabled>RESET</button>
+            <button id = "diconnectclient" onclick="disconnectClient()">DISCONNECT CLIENT</button>
+        </div>
+    </div>
+    <br>
+    <div class = "row" >
+        <div class="col-sm-4" style="background-color:lavender;">      
+            <t4>Sensor data</t4>
+            <table>
+                <tr>
+                    <th>Water temperature: </th>
+                    <td id="watert"></td>
+                </tr>
+                <tr>
+                    <th>Air temperatute:   </th>
+                    <td id="airt" ></td>
+                </tr>
+                <tr>
+                    <th>Air humidity:      </th>
+                    <td id="airhumi" ></td>
+                </tr>
+                <tr>
+                    <th>pH:                </th>
+                    <td id="ph" ></td>
+                </tr>
+                <tr>
+                    <th>EC:                </th>
+                    <td id="ec"></td>
+                </tr>
+                <tr>
+                    <th>TDS:                </th>
+                    <td id="tds"></td>
+                </tr>
+                <tr><th>Time captured</th>
+                    <td id="time_captured"></td>
+                </tr>
+            </table>           
+        </div>
+    </div>
+    <br>
+    <div class = "row" > 
+        <div class="col-sm-4" >       
+            <button onclick="toggleLed()">Toggle LED</button>
+            <button onclick="toggleVentilator()">Toggle Ventilator</button>
+            <button onclick="toggleElectro()">Toggle Electro</button>          
+        </div>
+    </div> 
+</div>
+
+<script src="script.js"></script>
+<script>
+    document.getElementById("starttime").value = new Date().toISOString();
+  </script>
+<script>
+    const form = document.getElementById('addplant');
+    form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const formData = new FormData(form);
+        const data = {};
+        document.getElementById("plantchoice").disabled = true;
+        document.getElementById("cyclestart").disabled = true;
+        document.getElementById("starttime").disabled = true;
+        document.getElementById("btn_plant_choice").disabled = true;
+        // Extract data from form elements
+        data.plantchoice = formData.get('plantchoice');
+        data.cyclestart = formData.get('cyclestart');
+        data.starttime = formData.get('starttime');
+        data.floorlevel = document.getElementById('floor_level').textContent.trim()
+        data.espid = document.getElementById('esp_id').textContent.trim()
+        // Send data to Flask API
+        fetch('/addplant', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(data)
+        })
+        .then(response => response.json())
+                    .then(data => {
+                        document.getElementById('cycle_state').textContent = data.cycle_state;
+                        document.getElementById('plant_name').textContent = data.plant_name;
+                        document.getElementById('endcycle').textContent = data.endcyle;
+                        document.getElementById('endtotalcycle').textContent = data.endtotalcycle;
+                        document.getElementById('cycle_ongoing').textContent = data.cycle_ongoing;                       
+                    })
+        .catch(error => {
+            console.error('Error:', error);
+        });
+        document.getElementById("plantchoice").disabled = true;
+        document.getElementById("cyclestart").disabled = true;
+        document.getElementById("starttime").disabled = true;
+        document.getElementById("btn_plant_choice").disabled = true;
+    });
+</script>
+
+<script>
+    function editCycle(command){
+        const esp_id = document.getElementById('esp_id').textContent.trim() ; 
+        const floor_level = document.getElementById('floor_level').textContent.trim();
+        data = {"command":command, "espid": esp_id, "floorlevel": floor_level }    
+        fetch('/editCycleFunction', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(data)
+        })
+        .then(response => response.json())
+        .then(data => {                
+            document.getElementById('cycle_state').textContent = data.new_cycle_state;
+
+        })
+        .catch(error => {
+            console.error('Error fetching data:', error);
+        });
+
+    }
+    function startCycle(){
+        
+        document.getElementById("startcycle").disabled = true;
+        document.getElementById("pausecycle").disabled = false;
+        document.getElementById("resetcycle").disabled = false;
+        editCycle("start");
+    }
+    function pauseCycle(){
+        
+        document.getElementById("startcycle").disabled = false;
+        document.getElementById("pausecycle").disabled = true;
+        document.getElementById("resetcycle").disabled = true;
+        editCycle("pause")
+    }
+    function resetCycle(){
+        
+        document.getElementById("resetcycle").disabled = true;
+        document.getElementById("startcycle").disabled = true;
+        document.getElementById("pausecycle").disabled = true;
+        document.getElementById("plantchoice").disabled = false;
+        document.getElementById("cyclestart").disabled = false;
+        document.getElementById("starttime").disabled = false;
+        document.getElementById("btn_plant_choice").disabled = false;
+        editCycle("reset")
+    }
+    function disconnectClient(){
+        document.getElementByID("test").innerHTML = "Goodbye";
+        editCycle("disconnect")
+    }
+</script>
+
+<script>
+    function toggleRelay(buttonName) {
+        const data = {
+          espid: document.getElementById("esp_id").textContent.trim(),
+          relayname: buttonName,
+          floorlevel: document.getElementById('floor_level').textContent.trim()
+        };
+      
+        // Validate data here if necessary
+      
+        fetch('/togglerelay', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(data),
+        })
+        .then(response => {
+          if (!response.ok) {
+            throw new Error(`Error:   
+       ${response.status} ${response.statusText}`);
+          }
+          return response.json();
+        })
+        .then(data => {
+          console.log('Success:',   
+       data);
+          // Handle successful response here
+        })
+        .catch(error => {
+          console.error('Error:', error);
+          // Display error message to the user
+        });
+      }
+        function toggleLed() {
+            toggleRelay('led');
+            console.log('led:')
+        }
+        function toggleVentilator() {
+            toggleRelay('ventilator');
+            console.log('ventilator:')
+        }
+        function toggleElectro() {
+            toggleRelay('electro');
+            console.log('electro:')
+        }
+</script>
+
+
+
+{% endblock %}

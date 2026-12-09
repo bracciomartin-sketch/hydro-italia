@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+        <head>         
+            {% block head %} 
+            {% endblock %}   
+            <link rel="stylesheet" href="/static/base.css">
+  
+        </head>
+        <body>
+            {% if session["level"] == "user" %}
+                <ul class="special-list">
+                    <li><a href="/home">Home</a></li>
+                    <li><a href="/logout">Log out</a></li>
+                    <li><a href="/useraccount">User account</a></li>
+                    <li><a href="/clients">Clients</a></li>
+                </ul>
+            {% elif session["level"] == "admin" %}
+                <ul class="special-list">
+                    <li><a href="/home">Home</a></li>
+                    <li><a href="/logout">Log out</a></li>
+                    <li><a href="/useraccount">User account</a></li>
+                    <li><a href="/clients">Clients</a></li>
+                    <li><a href="/admintools">Admin tools</a></li>
+                </ul>
+            {% else %}
+                <ul class="special-list">
+                    <li><a href="/home">Home</a></li>
+                    <li><a href="/login">Log in</a></li>
+                    <li><a href="/signup">Sign up</a></li>
+            </ul>
+            {% endif %}
+            <p>A SUPPRIMER: {{session["level"]}}</p>
+            {% block content %}
+            {% endblock %}
+
+
+        </body>
+    
+</html>
+

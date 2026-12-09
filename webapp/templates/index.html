@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Index Page</title>
+    <script src="https://cdn.socket.io/4.5.1/socket.io.min.js"></script>
+</head>
+<body>
+    <h1>Index Page</h1>
+    <div id="random-value"></div>
+    <button id="show-form">Show Form</button>
+    <div id="form" style="display: none;">
+        <input type="text" id="message">
+        <button id="send-message">Send</button>
+    </div>
+
+    <script>
+        var socket = io();
+
+        socket.on('random_value', function(value) {
+            document.getElementById('random-value').textContent = value;
+        });
+
+        document.getElementById('show-form').addEventListener('click', function() {
+            document.getElementById('form').style.display = 'block';
+        });
+
+        document.getElementById('send-message').addEventListener('click', function() {
+            var message = document.getElementById('message').value;
+            socket.emit('message', message);
+        });
+
+        socket.on('response', function(data) {
+            console.log('Received response:', data);
+        });
+    </script>
+</body>
+</html>

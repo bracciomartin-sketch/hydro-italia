@@ -1,0 +1,24 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container">
+  <h1>Sign Up</h1>
+  <br>
+  <form action="" method="post">
+    <input type="text" placeholder="Username" name="username" value="{{
+      request.form.username }}">
+     <input type="password" placeholder="Password" name="password" value="{{
+      request.form.password }}">
+    <input type="email" placeholder="email@gmail.com" name="email" value="{{request.form.email}}">
+    <input class="btn btn-default" type="submit" value="SingUp">
+  </form>
+  {% if error %}
+    <p class="error"><strong>Error:</strong> {{ error }}
+  {% endif %}
+</div>
+
+{% endblock %}
+
+
+

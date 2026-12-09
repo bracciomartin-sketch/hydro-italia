@@ -1,0 +1,4 @@
+flask
+flask-socketio
+flask-mqtt
+python-dotenv

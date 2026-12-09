@@ -1,0 +1,19 @@
+# Secrets / local config
+.env
+esp32/config.py
+
+# Local database (contains user accounts and sensor data)
+*.db
+*.sqlite3
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

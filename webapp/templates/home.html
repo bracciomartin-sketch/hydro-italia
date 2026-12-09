@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1 class="title">
+  Hello everyone!
+</h1>
+<h2 class="subtitle">
+  Welcome to HydroToy
+</h2>
+<button onclick="window.location.href='{{ url_for('addclient') }}'">Add a client</button>
+<button onclick="location.href='{{ url_for('espfloors', floorlevel = "1", espid="ccc", rackname="test") }}'">ESPfloors</button>
+
+{% endblock %}

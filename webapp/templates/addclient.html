@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block content %}
+    <br>   
+
+    <div class="container">
+        <h1>Add information of ESP32.</h1>
+        <br>
+        <form action='/addclient' method="POST">
+          <input type="text" placeholder="ESP id" name="espid" value="{{
+            request.form.espid }}">
+           <input type="rackname" placeholder="Rack name" name="rackname" value="{{
+            request.form.rackname }}">
+           <label for="hydromethode">Hydromethode:</label>
+           <select id="hydromethode" name="hydromethode">
+                <option value="microgreens">Microgreens</option>
+                <option value="dwc">DWC</option>
+                <option value="drip">DRIP</option>
+           </select>
+           <button type="submit">Submit</button>
+        </form>
+        <button onclick="window.location.href='/home'">Back to home</button>
+        {% if error %}
+          <p class="error"><strong>Error:</strong> {{ error }}
+        {% endif %}
+      </div>
+
+
+    <<!--label for="espId">ESP ID:</label>
+    <input type="text" id="espId" name="espId">
+
+    <label for="rackName">Rack Name:</label>
+    <input type="text" id="rackName" name="rackName">
+
+    <label for="hydroMethod">Hydro Method:</label>
+    <select id="hydroMethod" name="hydroMethod">
+        <option value="microgreens">Microgreens</option>
+        <option value="dwc">DWC</option>
+        <option value="drip">Drip</option>
+    </select>
+
+    <button id="connectButton">Connect</button>
+    <button id="returnButton">Return</button>
+
+    <script>
+        document.getElementById("connectButton").addEventListener("click", function() {
+            // Get input values
+            const espId = document.getElementById("espId").value;
+            const rackName = document.getElementById("rackName").value;
+            const hydroMethod = document.getElementById("hydroMethod").value;
+
+            // Send data to API (replace with your API call)
+            fetch('/api/connect', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ espId, rackName, hydroMethod })
+            })
+            .then(response => response.json())
+            .then(data => {
+                // Handle API response
+                console.log(data);
+                // Redirect to /clients
+                window.location.href = '/clients';
+            })
+            .catch(error => {
+                console.error('Error:', error);
+            });
+        });
+
+        document.getElementById("returnButton").addEventListener("click", function() {
+            // Redirect to /home
+            window.location.href = '/home';
+        });
+    </script>-->
+{% endblock %}
